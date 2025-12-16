@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/splash_background">
+
+    <!-- Градиентный фон -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="24dp">
+
+            <!-- Логотип с тенью -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="160dp"
+                android:layout_height="160dp"
+
+                app:cardCornerRadius="80dp"
+                app:cardElevation="12dp"
+                app:cardBackgroundColor="@android:color/transparent">
+
+                <ImageView
+                    android:id="@+id/logoImageView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:contentDescription="Логотип"
+                    android:src="@drawable/splash_activity_ninja"
+                    android:adjustViewBounds="true" />
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Слоган -->
+<!--            <TextView-->
+<!--                android:id="@+id/sloganTextView"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+
+<!--                android:text="@string/app_slogan"-->
+<!--                android:textSize="20sp"-->
+<!--                android:textColor="@color/text_slogan"-->
+<!--                android:textStyle="bold"-->
+<!--                android:fontFamily="sans-serif-light"-->
+<!--                android:letterSpacing="0.05"-->
+<!--                android:shadowColor="#40000000"-->
+<!--                android:shadowRadius="4"-->
+<!--                android:shadowDx="0"-->
+<!--                android:shadowDy="2" />-->
+
+            <!-- Контейнер прогресса -->
+            <LinearLayout
+                android:id="@+id/progressContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="32dp"
+                android:gravity="center">
+
+                <ProgressBar
+                    android:id="@+id/loadingProgressBar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="280dp"
+                    android:layout_height="12dp"
+                    android:layout_marginHorizontal="24dp"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressBackgroundTint="@color/progress_bar_background"
+                    android:progressTint="@color/progress_bar"
+                    android:indeterminate="false"
+                    android:progressDrawable="@drawable/progress_bar_gradient" />
+
+                <TextView
+                    android:id="@+id/percentageTextView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="0%"
+                    android:textSize="18sp"
+                    android:textColor="@color/text_hard_on_background_primary"
+                    android:fontFamily="sans-serif-medium"
+                    android:shadowColor="#20000000"
+                    android:shadowRadius="2"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    tools:ignore="HardcodedText" />
+
+            </LinearLayout>
+
+            <!-- Приветственная надпись (скрыта изначально) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/welcomeCard"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:visibility="gone"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="8dp"
+                app:cardBackgroundColor="@color/background_secondary">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingVertical="16dp"
+                    android:paddingHorizontal="32dp"
+                    android:gravity="center">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginEnd="12dp"
+                        android:src="@drawable/ic_welcome"
+                        app:tint="@color/text_on_secondary"
+                        tools:ignore="ContentDescription" />
+
+                    <TextView
+                        android:id="@+id/welcomeTextView"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/welcome_phrase"
+                        android:textSize="22sp"
+                        android:textColor="@color/text_on_secondary"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif"
+                        android:letterSpacing="0.03" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
+
+</FrameLayout>

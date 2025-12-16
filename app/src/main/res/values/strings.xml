@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">FatNinja</string>
+    <string name="app_slogan">Ешь и дуй отсюда</string>
+    <string name="search_panel_main">Поиск суши и роллов...</string>
+    <string name="app_name_russian">Суши Ниндзя</string>
+    <string name="welcome_phrase">Рады Вас видеть!</string>
+</resources>

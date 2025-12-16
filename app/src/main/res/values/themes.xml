@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Основная тема приложения -->
+    <style name="Theme.SushiShop" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+
+        <!-- Ripple эффект -->
+        <item name="colorControlHighlight">@color/ripple_color</item>
+
+        <!-- Фоновые цвета -->
+        <item name="android:windowBackground">@color/background_primary_hard</item>
+        <item name="android:colorBackground">@color/background_primary_hard</item>
+
+        <!-- Статус бар -->
+        <item name="android:statusBarColor">@color/background_secondary</item>
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+
+        <!-- Отключение ActionBar -->
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+
+    </style>
+
+    <style name="Theme.SushiShop.Splash" parent="Theme.SushiShop">
+        <item name="android:windowFullscreen">true</item>
+    </style>
+
+    <style name="Widget.SushiShop.ButtonFilter" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="backgroundTint">@color/button_filter_background</item>
+        <item name="android:textColor">@color/button_filter_text</item>
+        <item name="iconTint">@color/text_hard_on_background_primary</item>
+        <item name="strokeColor">@color/border</item>
+    </style>
+
+    <style name="Widget.SushiShop.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/border</item>
+        <item name="hintTextColor">@color/text_light_on_background_primary</item>
+        <item name="android:textColorHint">@color/text_light_on_background_primary</item>
+        <item name="boxBackgroundColor">@color/background_primary_medium</item>
+        <item name="android:colorBackground">@color/background_primary_hard</item>
+    </style>
+
+</resources>
