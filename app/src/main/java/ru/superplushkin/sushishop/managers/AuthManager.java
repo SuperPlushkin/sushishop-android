@@ -2,13 +2,11 @@ package ru.superplushkin.sushishop.managers;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.util.Base64;
 
 import androidx.security.crypto.EncryptedSharedPreferences;
-import androidx.security.crypto.MasterKeys;
+import androidx.security.crypto.MasterKey;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 
 public class AuthManager {
@@ -16,7 +14,6 @@ public class AuthManager {
     private static AuthManager instance;
     private ApiManager apiManager;
     private SharedPreferences encryptedPrefs;
-    private Context appContext;
 
     private String tempLogin;
     private String tempPassword;
@@ -28,18 +25,22 @@ public class AuthManager {
         return instance;
     }
     public void init(Context context) {
-        try {
-            this.appContext = context.getApplicationContext();
-            this.apiManager = ApiManager.getInstance();
 
-            String masterKeyAlias = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC);
+        Context appContext = context.getApplicationContext();
+        this.apiManager = ApiManager.getInstance();
+
+        try {
+            MasterKey masterKey = new MasterKey.Builder(appContext)
+                    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build();
+
             encryptedPrefs = EncryptedSharedPreferences.create(
-                    "secure_auth_data",
-                    masterKeyAlias,
                     appContext,
-                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+                "secure_auth_data",
+                    masterKey,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
             );
+
 
         } catch (GeneralSecurityException | IOException e) {
             encryptedPrefs = appContext.getSharedPreferences("fallback_auth_data", Context.MODE_PRIVATE); // (менее безопасно)
@@ -99,10 +100,9 @@ public class AuthManager {
 
     public void saveCredentials(String login, String password, boolean rememberMe) {
         if (rememberMe) {
-            String encryptedPassword = encrypt(password);
             encryptedPrefs.edit()
                 .putString("login", login)
-                .putString("password", encryptedPassword)
+                .putString("password", password)
                 .putBoolean("remember_me", true)
                 .putLong("saved_time", System.currentTimeMillis())
                 .apply();
@@ -129,14 +129,10 @@ public class AuthManager {
     }
     public String getSavedPassword() {
         if (encryptedPrefs.getBoolean("remember_me", false)) {
-            String encrypted = encryptedPrefs.getString("password", null);
-            return encrypted != null ? decrypt(encrypted) : null;
+            return encryptedPrefs.getString("password", null);
         } else {
             return tempPassword;
         }
-    }
-    public long getSavedTime() {
-        return encryptedPrefs.getLong("saved_time", 0);
     }
 
     public String getToken() {
@@ -167,32 +163,6 @@ public class AuthManager {
 
         tempLogin = null;
         tempPassword = null;
-    }
-
-
-    // Простое шифрование (Base64 для примера, в продакшене используй AES)
-    private String encrypt(String data) {
-        try {
-            return Base64.encodeToString(data.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
-        } catch (Exception e) {
-            return data; // Fallback
-        }
-    }
-    private String decrypt(String encrypted) {
-        try {
-            byte[] decoded = Base64.decode(encrypted, Base64.NO_WRAP);
-            return new String(decoded, StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            return encrypted; // Fallback
-        }
-    }
-
-    public boolean isDataTooOld(long maxAgeDays) {
-        long savedTime = getSavedTime();
-        if (savedTime == 0) return false;
-
-        long maxAgeMillis = maxAgeDays * 24 * 60 * 60 * 1000L;
-        return (System.currentTimeMillis() - savedTime) > maxAgeMillis;
     }
 
     public interface AutoLoginCallback {

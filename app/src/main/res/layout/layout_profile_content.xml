@@ -73,7 +73,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:visibility="visible">
+            android:visibility="gone">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/loginButtonProfile"
@@ -111,7 +111,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:visibility="gone">
+            android:visibility="visible"
+            android:paddingBottom="36dp">
 
             <!-- Раздел "Личная информация" -->
             <TextView
@@ -278,7 +279,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Избранное"
+                            android:text="Связь с разработчиком"
                             android:textColor="@color/text_hard_on_background_primary"
                             android:textSize="16sp"
                             tools:ignore="HardcodedText" />

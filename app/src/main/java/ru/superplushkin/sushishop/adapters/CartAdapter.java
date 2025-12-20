@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -68,6 +69,12 @@ public class CartAdapter extends ListAdapter<CartItem, CartAdapter.ViewHolder> {
         });
     }
 
+    @Override
+    public void submitList(List<CartItem> newList){
+        assert newList != null;
+        newList.sort(Comparator.comparing(CartItem::getTitle));
+        super.submitList(newList);
+    }
 
     private void updateQuantity(int productId, int newQuantity) {
         cartManager.updateCartItemQuantity(productId, newQuantity, new CartManager.CartUpdateListener() {
@@ -147,6 +154,7 @@ class CartItemDiffCallback extends DiffUtil.ItemCallback<CartItem> {
     public boolean areContentsTheSame(@NonNull CartItem oldItem, @NonNull CartItem newItem) {
         return oldItem.getQuantity() == newItem.getQuantity() &&
                 Double.compare(oldItem.getPrice(), newItem.getPrice()) == 0 &&
+                Double.compare(oldItem.getTotalPrice(), newItem.getTotalPrice()) == 0 &&
                 Objects.equals(oldItem.getTitle(), newItem.getTitle());
     }
 }

@@ -20,7 +20,7 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 import ru.superplushkin.sushishop.R;
-import ru.superplushkin.sushishop.api.ApiService;
+import ru.superplushkin.sushishop.subclasses.ApiEndpoints;
 import ru.superplushkin.sushishop.models.CartItem;
 import ru.superplushkin.sushishop.models.CartResponse;
 import ru.superplushkin.sushishop.models.Product;
@@ -35,7 +35,7 @@ public class ApiManager {
     private final String BASE_URL = "http://95.154.89.8:9005/api/";
 
     private static ApiManager instance;
-    private final ApiService apiService;
+    private final ApiEndpoints apiEndpoints;
     private final AuthManager authManager;
 
     private ApiManager() {
@@ -92,8 +92,9 @@ public class ApiManager {
                 .addConverterFactory(GsonConverterFactory.create())
                 .build();
 
-        this.apiService = retrofit.create(ApiService.class);
+        this.apiEndpoints = retrofit.create(ApiEndpoints.class);
     }
+
     public static synchronized ApiManager getInstance() {
         if (instance == null)
             instance = new ApiManager();
@@ -105,7 +106,7 @@ public class ApiManager {
         body.addProperty("login", login);
         body.addProperty("password", password);
 
-        Call<ResponseBody> call = apiService.login(body);
+        Call<ResponseBody> call = apiEndpoints.login(body);
         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
@@ -136,7 +137,7 @@ public class ApiManager {
         body.addProperty("email", email);
         body.addProperty("password", password);
 
-        Call<ResponseBody> call = apiService.register(body);
+        Call<ResponseBody> call = apiEndpoints.register(body);
         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
@@ -163,7 +164,7 @@ public class ApiManager {
     }
 
     public void getProductsFiltered(String category, String filter, Integer limited, Integer offset, GetFilteredProductsCallback callback) {
-        Call<ProductsResponse> call = apiService.getProductsFiltered(category, filter, limited, offset);
+        Call<ProductsResponse> call = apiEndpoints.getProductsFiltered(category, filter, limited, offset);
         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<ProductsResponse> call, @NonNull Response<ProductsResponse> response) {
@@ -183,7 +184,7 @@ public class ApiManager {
         });
     }
     public void getProduct(int productId, GetProductCallback callback){
-        Call<Product> call = apiService.getProduct(productId);
+        Call<Product> call = apiEndpoints.getProduct(productId);
         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<Product> call, @NonNull Response<Product> response) {
@@ -263,7 +264,7 @@ public class ApiManager {
     }
 
     public void getCart(GetCartItemsCallback callback){
-        Call<CartResponse> call = apiService.getCart();
+        Call<CartResponse> call = apiEndpoints.getCart();
         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<CartResponse> call, @NonNull Response<CartResponse> response) {
@@ -284,7 +285,7 @@ public class ApiManager {
         });
     }
     public void addToCart(int productId, BaseCallback callback){
-        Call<Void> call = apiService.addToCart(productId);
+        Call<Void> call = apiEndpoints.addToCart(productId);
         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
@@ -303,7 +304,7 @@ public class ApiManager {
         });
     }
     public void updateCartItem(int productId, int quantity, BaseCallback callback) {
-        Call<ResponseBody> call = apiService.updateCartItem(productId, quantity);
+        Call<ResponseBody> call = apiEndpoints.updateCartItem(productId, quantity);
         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
@@ -328,7 +329,7 @@ public class ApiManager {
         });
     }
     public void removeFromCart(int productId, BaseCallback callback) {
-        Call<ResponseBody> call = apiService.removeFromCart(productId);
+        Call<ResponseBody> call = apiEndpoints.removeFromCart(productId);
         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {

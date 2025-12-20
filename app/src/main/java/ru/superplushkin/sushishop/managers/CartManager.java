@@ -114,7 +114,6 @@ public class CartManager {
         });
     }
 
-
     public interface CartUpdateListener {
         void onSuccess(List<CartItem> updatedItems, double totalAmount);
         void onError(String message);

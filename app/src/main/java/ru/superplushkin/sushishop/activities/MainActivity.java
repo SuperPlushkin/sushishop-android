@@ -133,7 +133,7 @@ public class MainActivity extends AppCompatActivity implements ProductAdapter.On
                 allProducts.addAll(products);
                 productAdapter.notifyItemRangeInserted(0, products.size());
 
-                showError(false, "");
+                showProductsCatalogErrorText(false, "");
 
                 hasMore = preloadedData.isHasMore();
                 currentPage = 1;
@@ -361,6 +361,7 @@ public class MainActivity extends AppCompatActivity implements ProductAdapter.On
         TextView titleTextView = findViewById(R.id.titleTextView);
         titleTextView.setText("Корзина");
 
+        updateCartVisibility();
         loadCartData();
     }
     private void showProfileScreen() {
@@ -387,14 +388,14 @@ public class MainActivity extends AppCompatActivity implements ProductAdapter.On
             updateCartVisibility();
         }
     }
-    private void showCartNotAuthorized() {
-        cartEmptyText.setText("Войдите в аккаунт для просмотра корзины");
+    private void showCartErrorText(String infoText) {
+        cartEmptyText.setText(infoText);
         cartEmptyText.setVisibility(View.VISIBLE);
         totalCard.setVisibility(View.GONE);
         checkoutButton.setVisibility(View.GONE);
         cartAdapter.submitList(new ArrayList<>());
     }
-    private void showError(boolean show, String message) {
+    private void showProductsCatalogErrorText(boolean show, String message) {
         if (emptyStateText != null && mainScreen.getVisibility() == View.VISIBLE) {
             emptyStateText.setVisibility(show ? View.VISIBLE : View.GONE);
             emptyStateText.setText(message);
@@ -402,7 +403,7 @@ public class MainActivity extends AppCompatActivity implements ProductAdapter.On
             Log.e("MainActivity", message);
         }
     }
-    private void showErrorAndKeepMenu() {
+    private void showProductsCatalogErrorAndKeepMenu() {
         if (emptyStateText != null && mainScreen.getVisibility() == View.VISIBLE) {
             emptyStateText.setVisibility(View.VISIBLE);
             emptyStateText.setText("Нет подключения к интернету");
@@ -439,7 +440,7 @@ public class MainActivity extends AppCompatActivity implements ProductAdapter.On
         String lastSearchQuery = searchEditText.getText().toString().trim();
 
         if (!isNetworkAvailable()) {
-            showErrorAndKeepMenu();
+            showProductsCatalogErrorAndKeepMenu();
             isLoading = false;
             return;
         }
@@ -473,18 +474,20 @@ public class MainActivity extends AppCompatActivity implements ProductAdapter.On
                                 hasMore = hasNext;
 
                                 if (allProducts.isEmpty())
-                                    showError(true, "Товары не найдены");
+                                    showProductsCatalogErrorText(true, "Товары не найдены");
                                 else
-                                    showError(false, "");
+                                    showProductsCatalogErrorText(false, "");
 
                                 SwipeRefreshLayout swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
                                 if (swipeRefreshLayout.isRefreshing() && currentPage == 0)
                                     Toast.makeText(MainActivity.this, "Товары обновлены", Toast.LENGTH_SHORT).show();
 
                             } else if (currentPage == 0) {
+                                int oldSize = allProducts.size();
                                 allProducts.clear();
-                                productAdapter.notifyDataSetChanged();
-                                showError(true, "Товары не найдены");
+                                if (oldSize > 0)
+                                    productAdapter.notifyItemRangeRemoved(0, oldSize);
+                                showProductsCatalogErrorText(true, "Товары не найдены");
                                 hasMore = false;
                             }
                         });
@@ -495,14 +498,14 @@ public class MainActivity extends AppCompatActivity implements ProductAdapter.On
                         runOnUiThread(() -> {
                             isLoading = false;
                             hasMore = false;
-                            showError(true, errorMessage);
+                            showProductsCatalogErrorText(true, errorMessage);
                         });
                     }
                 });
     }
     private void loadCartData() {
         if (!authManager.isLoggedIn()) {
-            showCartNotAuthorized();
+            showCartErrorText("Войдите в аккаунт для просмотра корзины");
             return;
         }
 
@@ -512,7 +515,10 @@ public class MainActivity extends AppCompatActivity implements ProductAdapter.On
         cartManager.getCartItems(new CartManager.CartItemsListener() {
             @Override
             public void onSuccess(List<CartItem> items, double totalAmount) {
-                runOnUiThread(() -> showCartWithItems(items, totalAmount));
+                runOnUiThread(() -> {
+                    showCartWithItems(items, totalAmount);
+                    updateCartVisibility();
+                });
             }
 
             @Override
@@ -520,14 +526,7 @@ public class MainActivity extends AppCompatActivity implements ProductAdapter.On
                 runOnUiThread(() -> {
                     Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
 
-                    cartEmptyText.setVisibility(View.VISIBLE);
-                    cartEmptyText.setText("Ошибка загрузки корзины");
-
-                    cartAdapter.submitList(new ArrayList<>());
-
-                    totalCard.setVisibility(View.GONE);
-
-                    checkoutButton.setVisibility(View.GONE);
+                    showCartErrorText("Ошибка загрузки корзины");
                 });
             }
         });
@@ -571,8 +570,8 @@ public class MainActivity extends AppCompatActivity implements ProductAdapter.On
             if (savedLogin != null) {
                 userNameTextView.setText(savedLogin);
                 loginInfoTextView.setText(savedLogin);
-                userEmailTextView.setText(savedLogin + "@example.com");
-                emailInfoTextView.setText(savedLogin + "@example.com");
+                userEmailTextView.setText(String.format("%s@example.com", savedLogin));
+                emailInfoTextView.setText(String.format("%s@example.com", savedLogin));
             }
         } else {
             guestLayout.setVisibility(View.VISIBLE);
